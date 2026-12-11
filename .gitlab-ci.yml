@@ -1,0 +1,43 @@
+# GitLab CI/CD: test -> build images -> push to the GitLab Container Registry.
+# (Deployment would be GitOps: ArgoCD watches a manifests repo and syncs it to Kubernetes.)
+stages: [test, build]
+
+variables:
+  DOCKER_TLS_CERTDIR: "/certs"
+
+.node:
+  image: node:20-alpine
+  cache:
+    key: { files: [backend/package-lock.json, web/package-lock.json] }
+    paths: [backend/node_modules, web/node_modules]
+
+backend:test:
+  extends: .node
+  stage: test
+  script:
+    - cd backend && npm ci
+    - npm run typecheck
+    - npm test
+
+web:build:
+  extends: .node
+  stage: test
+  script:
+    - cd web && npm ci
+    - npm run build   # vue-tsc type check + vite build
+  artifacts:
+    paths: [web/dist]
+    expire_in: 1 day
+
+images:
+  stage: build
+  image: docker:27
+  services: [docker:27-dind]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker build -t "$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA" backend
+    - docker build -t "$CI_REGISTRY_IMAGE/web:$CI_COMMIT_SHORT_SHA" web
+    - docker push "$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA"
+    - docker push "$CI_REGISTRY_IMAGE/web:$CI_COMMIT_SHORT_SHA"

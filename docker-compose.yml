@@ -1,0 +1,96 @@
+services:
+  # ---------- Messaging / event store ----------
+  nats:
+    image: nats:2.10-alpine
+    command: ["-js", "-sd", "/data", "-m", "8222"]
+    ports:
+      - "4222:4222" # clients
+      - "8222:8222" # monitoring
+    volumes:
+      - nats-data:/data
+
+  # ---------- Services ----------
+  api:
+    build: ./backend
+    environment:
+      SERVICE_NAME: api
+      NATS_URL: nats://nats:4222
+      PORT: "4000"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318
+    ports:
+      - "4000:4000"
+    depends_on: [nats]
+    restart: unless-stopped
+
+  projector:
+    build: ./backend
+    command: ["node", "dist/projector/index.js"]
+    environment:
+      SERVICE_NAME: projector
+      NATS_URL: nats://nats:4222
+      METRICS_PORT: "9465"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318
+      REBUILD: ${REBUILD:-false}
+    depends_on: [nats]
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    ports:
+      - "8088:80"
+    depends_on: [api]
+
+  # ---------- Observability ----------
+  nats-exporter:
+    image: natsio/prometheus-nats-exporter:latest
+    command: ["-varz", "-jsz=all", "http://nats:8222"]
+    depends_on: [nats]
+
+  prometheus:
+    build:
+      context: ./observability
+      dockerfile: Dockerfile.prometheus
+    ports:
+      - "9090:9090"
+
+  grafana:
+    build:
+      context: ./observability
+      dockerfile: Dockerfile.grafana
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin # local demo only
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/werkstatt.json
+    ports:
+      - "3000:3000"
+    depends_on: [prometheus, loki, tempo]
+
+  # Logs: Alloy reads container stdout via the Docker socket and pushes to Loki
+  loki:
+    image: grafana/loki:3.3.2
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    ports:
+      - "3100:3100"
+
+  alloy:
+    build:
+      context: ./observability
+      dockerfile: Dockerfile.alloy
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "12345:12345" # Alloy UI
+    depends_on: [loki]
+
+  # Traces: the services send OTLP over HTTP to Tempo
+  tempo:
+    build:
+      context: ./observability
+      dockerfile: Dockerfile.tempo
+    ports:
+      - "3200:3200" # Tempo API
+      - "4318:4318" # OTLP HTTP (also usable from local dev)
+
+volumes:
+  nats-data:
