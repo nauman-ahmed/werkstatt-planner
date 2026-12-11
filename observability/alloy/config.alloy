@@ -7,10 +7,10 @@ discovery.docker "containers" {
 discovery.relabel "containers" {
   targets = []
 
-  // Only this project's containers
+  // Only this project's containers (any compose project name starting with "werkstatt-")
   rule {
     source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
-    regex         = "werkstatt-events"
+    regex         = "werkstatt-.*"
     action        = "keep"
   }
 

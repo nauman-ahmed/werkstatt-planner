@@ -14,6 +14,17 @@ I built it quickly with an AI coding assistant, the same way I work day to day, 
 every part so I can explain and change it myself. It's a learning project, not a production system:
 see "Possible next steps" at the end for what it would still need.
 
+## Demo
+
+[![Werkstatt Planner demo: booking an appointment](demo/werkstatt-planner-preview.gif)](demo/werkstatt-planner-demo.mp4)
+
+**[Watch the full demo video (1:55)](demo/werkstatt-planner-demo.mp4)**. It shows:
+- Booking an appointment with live updates
+- A double booking being rejected
+- An appointment's life cycle and its event history
+- The Grafana dashboard
+- One booking as a distributed trace across the API, NATS and the projector
+
 ## Run it
 
 ```bash
