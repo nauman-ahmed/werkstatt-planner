@@ -2,7 +2,17 @@
 
 A small SaaS-style app for booking car workshop appointments, built to practise the stack in the
 betzemeier job ad: **Vue 3 + TypeScript**, **Node.js/TypeScript**, **GraphQL**, **NATS JetStream**,
-**Event Sourcing + CQRS**, **Docker**, **Prometheus + Grafana**, and **GitLab CI**.
+**Event Sourcing + CQRS**, **Docker**, **Prometheus, Grafana, Loki + Tempo**, and **GitLab CI**.
+
+## About this project
+
+I built this as a learning project while preparing for a Fullstack Developer interview. The job ad
+listed technologies I hadn't used in a job yet (Vue 3, NATS, Event Sourcing/CQRS, Grafana with Loki
+and Tempo), so I built something real with them instead of only reading about them.
+
+I built it quickly with an AI coding assistant, the same way I work day to day, and then went through
+every part so I can explain and change it myself. It's a learning project, not a production system:
+see "Possible next steps" at the end for what it would still need.
 
 ## Run it
 
