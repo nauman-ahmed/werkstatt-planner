@@ -18,7 +18,7 @@ see "Possible next steps" at the end for what it would still need.
 
 [![Werkstatt Planner demo: booking an appointment](demo/werkstatt-planner-preview.gif)](demo/werkstatt-planner-demo.mp4)
 
-**[Watch the full demo video (1:55)](demo/werkstatt-planner-demo.mp4)**. It shows:
+**[Download the full demo video (MP4, 1:55, 2 MB)](https://github.com/nauman-ahmed/werkstatt-planner/raw/main/demo/werkstatt-planner-demo.mp4)**. It shows:
 - Booking an appointment with live updates
 - A double booking being rejected
 - An appointment's life cycle and its event history
