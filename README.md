@@ -1,13 +1,12 @@
 # Werkstatt Planner: event-driven workshop appointments
 
-A small SaaS-style app for booking car workshop appointments, built to practise the stack in the
-betzemeier job ad: **Vue 3 + TypeScript**, **Node.js/TypeScript**, **GraphQL**, **NATS JetStream**,
+A small SaaS-style app for booking car workshop appointments, built to practise an event-driven
+full-stack setup: **Vue 3 + TypeScript**, **Node.js/TypeScript**, **GraphQL**, **NATS JetStream**,
 **Event Sourcing + CQRS**, **Docker**, **Prometheus, Grafana, Loki + Tempo**, and **GitLab CI**.
 
 ## About this project
 
-I built this as a learning project while preparing for a Fullstack Developer interview. The job ad
-listed technologies I hadn't used in a job yet (Vue 3, NATS, Event Sourcing/CQRS, Grafana with Loki
+I built this as a learning project to get hands-on with technologies I hadn't used in a job yet (Vue 3, NATS, Event Sourcing/CQRS, Grafana with Loki
 and Tempo), so I built something real with them instead of only reading about them.
 
 I built it quickly with an AI coding assistant, the same way I work day to day, and then went through
